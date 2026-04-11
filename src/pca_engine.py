@@ -8,15 +8,7 @@ class PCACompressor:
         self.n_components = n_components
 
     def _compress_reconstruct_channel(self, img_channel, components):
-        """
-        Ye function 3 kaam ek saath karega:
-        1. Training (Fit): Pattern seekhega
-        2. Compression (Transform): Data chhota karega
-        3. Reconstruction (Inverse): Wapas image banayega
-        
-        Note: Actual compression project mein hum 'pca_model' aur 'transformed_data' 
-        save karte hain. Yahan hum direct reconstruction dikha rahe hain demonstration ke liye.
-        """
+    
         
         # PCA Object banaya
         pca = PCA(n_components=components)
