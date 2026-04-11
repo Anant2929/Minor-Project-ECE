@@ -3,3 +3,5 @@ numpy
 opencv-python-headless
 scikit-learn
 Pillow
+plotly
+tensorflow-cpu
