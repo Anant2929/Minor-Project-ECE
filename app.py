@@ -3,13 +3,11 @@ import cv2
 import numpy as np
 import plotly.graph_objects as go
 
-# Import our engines
 from src.dct_engine import DCTCompressor
 from src.pca_engine import PCACompressor
 from src.ae_engine import AutoencoderCompressor
 from src.metrics import calculate_psnr, calculate_mse, get_size_format
 
-# --- PAGE CONFIGURATION ---
 st.set_page_config(
     page_title="Image Compression System", 
     page_icon="🖼️", 
@@ -17,19 +15,16 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# --- CACHE THE AI MODEL ---
 @st.cache_resource
 def load_autoencoder():
     return AutoencoderCompressor()
 
-# --- TITLE & HEADER ---
-st.title("🖼️ Advanced Image Compression System")
+st.title("Image Compression System")
 st.markdown("""
 **Topic:** Minor Project for ECE | **Objective:** Compare Mathematics (DCT), Classical ML (PCA), and Deep Learning (Autoencoder).
 """)
 st.markdown("---")
 
-# --- SIDEBAR (Controls) ---
 st.sidebar.header("🔧 Settings")
 method = st.sidebar.radio("Choose Method:", (
     "DCT (Discrete Cosine Transform)", 
@@ -42,11 +37,10 @@ if method == "Autoencoder (Deep Learning)":
     st.sidebar.markdown("---")
     show_untrained = st.sidebar.checkbox("🧠 Prove ML Training (Show Untrained)")
 
-# --- FILE UPLOAD ---
 uploaded_file = st.sidebar.file_uploader("Upload an Image", type=['jpg', 'png', 'jpeg'])
 
 if uploaded_file is not None:
-    # 1. Read Image
+
     file_bytes = np.asarray(bytearray(uploaded_file.read()), dtype=np.uint8)
     original_image = cv2.imdecode(file_bytes, 1) 
     original_rgb = cv2.cvtColor(original_image, cv2.COLOR_BGR2RGB)
@@ -54,7 +48,6 @@ if uploaded_file is not None:
     original_size_bytes = len(file_bytes)
     h, w, c = original_image.shape
 
-    # 2. COMPRESSION LOGIC
     compressed_image = None
     untrained_image = None 
     compressed_size_bytes = 0 
@@ -91,7 +84,6 @@ if uploaded_file is not None:
 
     compressed_size_bytes = max(1, min(compressed_size_bytes, original_size_bytes))
 
-    # 3. SHOW RESULTS (NEAT & CLEAN UI)
     if compressed_image is not None:
         compressed_rgb = cv2.cvtColor(compressed_image, cv2.COLOR_BGR2RGB)
         
@@ -104,7 +96,6 @@ if uploaded_file is not None:
         mse_value = calculate_mse(original_rgb_metrics, compressed_rgb)
         comp_ratio = round(original_size_bytes / compressed_size_bytes, 1)
 
-        # Main Comparison (Two Columns)
         col1, col2 = st.columns(2)
         with col1:
             st.subheader("📸 Original Image")
@@ -116,7 +107,6 @@ if uploaded_file is not None:
             st.image(compressed_rgb, width="stretch")
             st.caption(f"Dimensions: {compressed_rgb.shape[1]}x{compressed_rgb.shape[0]} | Simulated Size: {get_size_format(compressed_size_bytes)}")
 
-        # Untrained AI Proof Layout (Three Columns)
         if show_untrained and untrained_image is not None:
             st.markdown("---")
             st.subheader("🚨 Proof of Machine Learning: Training Impact")
@@ -131,7 +121,6 @@ if uploaded_file is not None:
             with ucol3:
                 st.image(compressed_rgb, caption="3. Trained Output (50 Epochs)", width="stretch")
 
-        # 4. METRICS ROW
         st.markdown("---")
         st.subheader("⚙️ Compression Analytics")
         mcol1, mcol2, mcol3, mcol4, mcol5 = st.columns(5)
@@ -141,7 +130,6 @@ if uploaded_file is not None:
         mcol4.metric("Original Size", get_size_format(original_size_bytes))
         mcol5.metric("Compressed Size", get_size_format(compressed_size_bytes))
 
-        # Download Button
         st.markdown("<br>", unsafe_allow_html=True)
         download_bgr = cv2.cvtColor(compressed_rgb, cv2.COLOR_RGB2BGR)
         is_success, buffer = cv2.imencode(".jpg", download_bgr)
@@ -154,7 +142,6 @@ if uploaded_file is not None:
                 width="stretch"
             )
 
-        # 5. PLOTLY GRAPH
         st.markdown("---")
         st.subheader("📊 Visual Pixel Intensity Analysis")
         st.write("This histogram shows data retention. High overlap between Original (Blue) and Compressed (Orange) means less data loss.")

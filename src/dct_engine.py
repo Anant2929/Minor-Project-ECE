@@ -18,13 +18,11 @@ class DCTCompressor:
             for j in range(0, w, self.block_size):
                 block = img_float[i:i+self.block_size, j:j+self.block_size]
                 
-                # Boundary check
                 if block.shape != (self.block_size, self.block_size):
                     continue
 
                 dct_block = cv2.dct(block)
                 
-                # Thresholding Logic
                 threshold = np.percentile(np.abs(dct_block), 100 - keep_percentage)
                 dct_block[np.abs(dct_block) < threshold] = 0
 
@@ -56,12 +54,9 @@ class DCTCompressor:
         Main Function: Ye check karega ki image Color hai ya Grayscale
         aur accordingly kaam karega.
         """
-        # Step 1: Check dimensions
         if len(img.shape) == 3: 
-            # Matlab Color Image hai (Height, Width, 3)
             b, g, r = cv2.split(img)
-            
-            # Teeno ko alag alag compress karo
+
             compressed_b = self._compress_channel(b, keep_percentage)
             compressed_g = self._compress_channel(g, keep_percentage)
             compressed_r = self._compress_channel(r, keep_percentage)
@@ -69,14 +64,12 @@ class DCTCompressor:
             return (compressed_b, compressed_g, compressed_r)
         
         else:
-            # Grayscale hai
             return self._compress_channel(img, keep_percentage)
 
     def decompress(self, compressed_data):
         """
         Main Function: Compressed data se wapas image banata hai.
         """
-        # Check agar tuple hai (matlab 3 channels hain RGB)
         if isinstance(compressed_data, tuple):
             comp_b, comp_g, comp_r = compressed_data
             
@@ -84,9 +77,7 @@ class DCTCompressor:
             recon_g = self._reconstruct_channel(comp_g)
             recon_r = self._reconstruct_channel(comp_r)
             
-            # Wapas merge kar do
             return cv2.merge([recon_b, recon_g, recon_r])
         
         else:
-            # Grayscale
             return self._reconstruct_channel(compressed_data)
